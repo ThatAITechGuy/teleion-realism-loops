@@ -179,7 +179,7 @@ function still(sh) {
     { at: [-0.9, 2.5, 5.9], to: [0.4, 0.8, 0], held: true }, { at: [1.5, 1.05, 4.9], to: [0.35, 0.85, -0.2], held: true }] };
 }
 
-export const SCENES = { courtyard: 'Stone courtyard', bay: 'Loading bay', still: 'Still life' };
+export const SCENES = { still: 'Still life', bay: 'Loading bay', courtyard: 'Stone courtyard' };
 
 export async function createScene(name, renderer) {
   const shared = { noise: { value: noiseTexture() }, roughness: { value: 1 }, relief: { value: 0 }, wear: { value: 0 } };

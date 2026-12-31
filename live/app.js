@@ -7,7 +7,7 @@ const $ = (id) => document.getElementById(id), W = 320, H = 180, BIG = [1280, 72
 const { bands, combos, unseen } = await (await fetch(new URL('../data/bands.json', import.meta.url))).json();
 const cam = new PhotoCamera(document.createElement('canvas')), source = cam.renderer.domElement;
 const cache = {}, start = Object.fromEntries(Object.entries(PARAMS).map(([k, p]) => [k, p.start]));
-let name = 'courtyard', view = 0, memory = newMemory(), run = 0, paused = false, wake = null, best = start, running = false;
+let name = 'still', view = 0, memory = newMemory(), run = 0, paused = false, wake = null, best = start, running = false;
 
 const load = async (n) => (cache[n] ??= await createScene(n, cam.renderer));
 const judged = async (n, values, split) => {
@@ -82,4 +82,4 @@ if (auto) {
     results[`${n}-${seed}`] = e;
   }
   await fetch(`/save/run-${auto}.json`, { method: 'POST', body: JSON.stringify(results) }); console.log('DONE');
-} else { await pick('courtyard'); $('go').disabled = false; }
+} else { await pick('still'); $('go').disabled = false; }
