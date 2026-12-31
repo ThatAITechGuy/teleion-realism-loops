@@ -64,6 +64,8 @@ A later version still got stuck on two of three courtyard seeds, at 71 and 42. T
 
 If you build a loop like this, look at the pictures and try several seeds before you trust the score.
 
+Short versions to share: [when 99 was wrong](findings/when-99-was-wrong.md) and [tools beat searching](findings/tools-beat-searching.md).
+
 ## Use it on your own scene
 
 [`loop/loop.js`](loop/loop.js) and [`loop/critics.js`](loop/critics.js) have no dependencies. Give the loop your settings and a function that renders and scores them:
