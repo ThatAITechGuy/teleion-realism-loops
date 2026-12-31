@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Watch a render teach itself to look real</title>
+<meta name="description" content="A learning loop that changes light, surfaces and camera, checks each change against measurements of real places, and undoes what does not help.">
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+<style>
+:root{color-scheme:light dark;--line:light-dark(#0003,#fff3);--train:light-dark(#a34a12,#f0a46a);--held:light-dark(#1f6a72,#7fc9d1)}
+*{box-sizing:border-box}body{font:17px/1.5 system-ui,sans-serif;max-width:1160px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.12;margin:0 0 12px;text-wrap:balance}h2{font-size:1.25rem;margin:36px 0 8px}p{max-width:68ch;margin:0 0 14px}
+button{font:inherit;padding:8px 14px;min-height:44px;border:1px solid var(--line);border-radius:6px;background:none;color:inherit;cursor:pointer}button[aria-pressed=true]{background:light-dark(#222,#eee);color:light-dark(#fff,#111)}
+#go{background:var(--train);color:light-dark(#fff,#111);border-color:transparent;font-weight:600}#go:disabled{opacity:.5}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}
+#compare{--cut:50%;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:6px;background:#222}#compare canvas{position:absolute;inset:0;width:100%;height:100%}#after{clip-path:inset(0 0 0 var(--cut))}
+#compare::after{content:"";position:absolute;inset:0 auto 0 var(--cut);width:2px;background:#fff}#compare span{position:absolute;bottom:10px;background:#000b;color:#fff;padding:2px 10px;border-radius:4px;font-size:.9rem}
+input[type=range]{width:100%;height:32px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:12px 40px}
+.train{color:var(--train)}.held{color:var(--held)}.score b{font-size:1.7rem;font-variant-numeric:tabular-nums}
+svg{width:100%;height:auto}svg text{fill:currentColor;font-size:12px}.grid{stroke:var(--line)}.band{fill:currentColor;opacity:.12}
+ul,ol{list-style:none;padding:0;margin:0}#council li{display:grid;grid-template-columns:80px 1fr 40px;gap:10px;align-items:center}meter{width:100%;height:14px}
+#log{font-size:.95rem;min-height:240px}#log li{padding:3px 0;opacity:.72}#log .kept{opacity:1}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}th{text-align:left;font-weight:400}td,th{padding:3px 22px 3px 0;border-bottom:1px solid var(--line)}
+</style></head><body>
+<h1>Watch a render teach itself to look real</h1>
+<p>It starts as a plain first draft. The loop changes the light, surfaces and camera, compares the result with measurements of real places, and undoes anything that doesn't help. It never sees a finished answer.</p>
+<div class="row" id="scenes"></div>
+<div id="compare"><canvas id="before" width="1280" height="720"></canvas><canvas id="after" width="1280" height="720"></canvas><span style="left:10px">First draft</span><span style="right:10px">Now</span></div>
+<input type="range" id="split" min="0" max="100" value="50" aria-label="Compare first draft and current render">
+<div class="row"><button id="go" disabled>Start learning</button><span id="status" role="status">Loading…</span></div>
+<div class="row" id="views"></div>
+<div class="grid2">
+<section><h2>Scores</h2><p class="score"><span class="train"><b id="train">–</b> training views</span> &nbsp; <span class="held"><b id="held">–</b> held-out views</span></p>
+<svg id="chart" viewBox="0 0 640 165" role="img"></svg><p>The shaded band is what real places score: <span id="real"></span>. The loop never uses held-out views to pick a change, only to reject one.</p>
+<h2>Council</h2><ul id="council"></ul></section>
+<section><h2>Decisions</h2><ol id="log"></ol></section></div>
+<details><summary>Settings it has learned</summary><table><thead><tr><th>Setting</th><th>First draft</th><th>Now</th></tr></thead><tbody id="settings"></tbody></table></details>
+<h2>What the score can't tell you</h2>
+<p>The critics read pixels. They can't see that a pot is the wrong size, an arch is badly built or a scene makes no sense. The loop fixes light, surfaces and camera. It can't fix modeling, so look at the picture before you trust the number.</p>
+<p><a href="https://github.com/ThatAITechGuy/teleion-realism-loops">Code, results and how it works</a></p>
+<script type="module" src="live/app.js"></script></body></html>
