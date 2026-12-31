@@ -36,13 +36,15 @@ export async function verifyLedger(ledger) {
 }
 
 /**
- * @param params   { name: { min, max, start } }
+ * @param params   { name: { min, max, start, wraps? } }, where wraps marks a full circle such as a compass angle
  * @param group    { name, params?: [names], children?: [groups] }
  * @param evaluate async (values, 'train' | 'held') => { score, facets, vetoes, audit }
+ * @param hint     optional (values, trainResult) => { name: change }, in the setting's own units. Turns critique into direction,
+ *                 for example "too hazy, so lower haze". Some candidates always ignore it, so a wrong hint can't trap the search.
  * @param enough   stop once training and held-out scores both reach this, so the loop doesn't chase a score past what real photos get
  * @param onRound  async (state) => void, called after every decision. Return false to stop.
  */
-export async function improve({ params, group, evaluate, onRound = () => {}, memory = newMemory(), seed = 1, rounds = 3, candidates = 8, passes = 2, minGain = 0.05, maxHeldDrop = 0.15, maxGap = 12, enough = Infinity }) {
+export async function improve({ params, group, evaluate, onRound = () => {}, memory = newMemory(), seed = 1, rounds = 3, candidates = 8, passes = 2, minGain = 0.05, maxHeldDrop = 0.15, maxGap = 12, enough = Infinity, hint = null }) {
   const names = Object.keys(params), random = randomFrom(seed);
   const normal = () => Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random());
   const real = (u) => Object.fromEntries(names.map((k) => [k, params[k].min + u[k] * (params[k].max - params[k].min)]));
@@ -65,12 +67,14 @@ export async function improve({ params, group, evaluate, onRound = () => {}, mem
 
   async function search(name, keys, scale) {
     for (let r = 0; r < rounds && !stopped; r++) {
-      const pool = [];
+      const pool = [], advice = hint?.(real(best), train) ?? {};
       for (let c = 0; c < candidates; c++) {
         const mirror = c % 2 ? pool[c - 1].move : null, move = {}, u = { ...best };
         for (const k of keys) {
           move[k] = mirror ? -mirror[k] : normal() * memory.step[k] * scale;
-          u[k] = clamp01(best[k] + memory.drift[k] * scale + move[k]);
+          const push = ((advice[k] ?? 0) / (params[k].max - params[k].min)) * [0.9, 0.9, 0.5, 0.5, 0.25, 0.25, 0, 0][c % 8];
+          const next = best[k] + push + memory.drift[k] * scale + move[k];
+          u[k] = params[k].wraps ? next - Math.floor(next) : clamp01(next);
         }
         const result = await evaluate(real(u), 'train');
         pool.push({ move, u, result });
@@ -93,7 +97,8 @@ export async function improve({ params, group, evaluate, onRound = () => {}, mem
       } else {
         memory.accepted++;
         for (const k of keys) {
-          const d = top.u[k] - best[k];
+          let d = top.u[k] - best[k];
+          if (params[k].wraps) d -= Math.round(d);
           memory.drift[k] = 0.5 * memory.drift[k] + 0.3 * d;
           memory.step[k] = Math.min(0.35, 0.7 * memory.step[k] + 0.6 * Math.abs(d));
           memory.step[k] = Math.max(0.01, memory.step[k]);

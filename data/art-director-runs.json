@@ -1,0 +1,158 @@
+{
+ "about": "Style scores out of 100. Views 1 and 2 were used for training, 3 and 4 were held out. 'original' is the winner found on 27 December 2026 from view 1 alone.",
+ "start": [
+  31.6,
+  35.8,
+  30.5,
+  38.7
+ ],
+ "original": [
+  93.3,
+  89.8,
+  87.4,
+  88.8
+ ],
+ "runs": [
+  {
+   "seed": 1,
+   "s": 139.6165,
+   "first": [
+    33.700504520999246,
+    34.62099971096441
+   ],
+   "end": [
+    84.95730551377926,
+    81.57022065878385
+   ],
+   "values": {
+    "keyAzimuth": 123.69275504454073,
+    "keyElevation": 28.148397174908506,
+    "neonHueShift": -16.20686770810721,
+    "giBounceGain": 3.1,
+    "floorRoughness": 0.68,
+    "fogDensity": 0.05384579755189832,
+    "acesExposure": 0.7120924764447939,
+    "cameraFov": 34.98356429294463
+   },
+   "per": [
+    82.1,
+    87.9,
+    73.7,
+    89.4
+   ],
+   "dec": [
+    "first draft:start",
+    "air and exposure:kept",
+    "air and exposure:kept",
+    "light:kept",
+    "light:kept",
+    "floor:rolled back held-out views got worse",
+    "floor:rolled back held-out views got worse",
+    "whole look:rolled back held-out views got worse",
+    "whole look:rolled back no gain on training views",
+    "air and exposure:kept",
+    "air and exposure:kept",
+    "light:rolled back no gain on training views",
+    "light:rolled back no gain on training views",
+    "floor:rolled back held-out views got worse",
+    "floor:rolled back held-out views got worse",
+    "whole look:rolled back held-out views got worse",
+    "whole look:rolled back held-out views got worse"
+   ]
+  },
+  {
+   "seed": 2,
+   "s": 140.08959999999405,
+   "first": [
+    33.70017749605752,
+    34.62099131468301
+   ],
+   "end": [
+    96.09615050478233,
+    89.13622491170474
+   ],
+   "values": {
+    "keyAzimuth": 63.84189725503143,
+    "keyElevation": 71.76078908117316,
+    "neonHueShift": -22.056570150939876,
+    "giBounceGain": 2.3984470703390977,
+    "floorRoughness": 0.046691553135984734,
+    "fogDensity": 0.002,
+    "acesExposure": 1.1719992366258902,
+    "cameraFov": 33.174685009270696
+   },
+   "per": [
+    96.5,
+    95.8,
+    86.2,
+    92.1
+   ],
+   "dec": [
+    "first draft:start",
+    "air and exposure:kept",
+    "air and exposure:kept",
+    "light:kept",
+    "light:rolled back no gain on training views",
+    "floor:kept",
+    "floor:kept",
+    "whole look:kept",
+    "whole look:kept",
+    "air and exposure:rolled back no gain on training views",
+    "air and exposure:rolled back no gain on training views",
+    "light:rolled back no gain on training views",
+    "light:rolled back no gain on training views",
+    "floor:kept",
+    "floor:rolled back no gain on training views",
+    "whole look:kept",
+    "whole look:rolled back no gain on training views"
+   ]
+  },
+  {
+   "seed": 3,
+   "s": 118.33270000001788,
+   "first": [
+    33.698239494520685,
+    34.621024961547064
+   ],
+   "end": [
+    95.47295433519172,
+    88.97964150773333
+   ],
+   "values": {
+    "keyAzimuth": 79.41078747388049,
+    "keyElevation": 51.896158495980366,
+    "neonHueShift": -18.421551124918807,
+    "giBounceGain": 2.073466830606873,
+    "floorRoughness": 0.04,
+    "fogDensity": 0.002,
+    "acesExposure": 1.1781981947337803,
+    "cameraFov": 33.19518854241677
+   },
+   "per": [
+    96.1,
+    94.8,
+    86.6,
+    91.3
+   ],
+   "dec": [
+    "first draft:start",
+    "air and exposure:kept",
+    "air and exposure:kept",
+    "light:kept",
+    "light:kept",
+    "floor:kept",
+    "floor:rolled back no gain on training views",
+    "whole look:kept",
+    "whole look:kept",
+    "air and exposure:kept",
+    "air and exposure:kept",
+    "light:rolled back no gain on training views",
+    "light:kept",
+    "floor:rolled back no gain on training views",
+    "floor:rolled back no gain on training views",
+    "whole look:kept",
+    "whole look:rolled back held-out views got worse"
+   ]
+  }
+ ]
+}

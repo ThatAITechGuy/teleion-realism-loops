@@ -67,3 +67,17 @@ test('stops at enough instead of chasing the score', async () => {
   assert.ok(r.train.score >= 80 && r.train.score < 97);
   assert.equal(r.ledger.at(-1).decision, 'kept');
 });
+
+test('hints speed up the search, and a wrong hint cannot trap it', async () => {
+  const run = (hint) => improve({ params, group, evaluate: async (v) => result(near(v, goal)), seed: 6, rounds: 2, passes: 1, hint });
+  const toward = (sign) => (v) => Object.fromEntries(Object.keys(goal).map((k) => [k, sign * 0.5 * (goal[k] - v[k])]));
+  const [plain, good, bad] = [await run(null), await run(toward(1)), await run(toward(-1))];
+  assert.ok(good.train.score > plain.train.score, `${plain.train.score} vs ${good.train.score}`);
+  assert.ok(bad.train.score > bad.first.train.score);
+});
+
+test('settings that wrap can cross from the end back to the start', async () => {
+  const angle = { turn: { min: 0, max: 360, start: 350, wraps: true } }, off = (v) => Math.min(Math.abs(v.turn - 20), 360 - Math.abs(v.turn - 20));
+  const r = await improve({ params: angle, group: { name: 'turn', params: ['turn'] }, evaluate: async (v) => result(100 - off(v)), seed: 2, rounds: 6 });
+  assert.ok(off(r.values) < 5, `${r.values.turn}`);
+});

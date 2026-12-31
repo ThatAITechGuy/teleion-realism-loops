@@ -79,9 +79,14 @@ const result = await improve({
 });
 ```
 
-It works for anything with sliders and a score you trust: a Blender scene, a shader, a color grade or a sound patch. To pass learning on to the next scene, reuse the same `memory` object.
+It works for anything with sliders and a score you trust: a Blender scene, a shader, a color grade or a sound patch. To pass learning on to the next scene, reuse the same `memory` object. If you know which way a setting should move, pass a [`hint`](art-director#teach-it-your-taste).
 
 Run the tests with `node --test tests/loop.test.mjs`. To measure your own reference places, put `.hdr` panoramas and a `list.json` in `hdr/`, run `python3 tools/serve.py 8000 data .`, open `/tools/measure-places.html`, then run `node tools/calibrate.mjs`.
+
+## More loops
+
+- **[An art director that gives directions](art-director)**: learns a lighting style, with a [live demo](https://thataitechguy.github.io/teleion-realism-loops/art-director/). Critique that says what to change scored 82, 89 and 89 on unseen views. Blind search scored 81, 71 and 86.
+- **[What six rounds of fixing taught us](LESSONS.md)**: two film scenes improved by hand, with the score after every round.
 
 ## Two related experiments
 

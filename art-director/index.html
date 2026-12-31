@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>An art director that gives directions</title><meta name="description" content="A loop that learns a chosen lighting style, using critique that says what to change and not only how good it is.">
+<style>
+:root{color-scheme:light dark;--line:light-dark(#0003,#fff3);--a:light-dark(#8a3b8f,#e39be6)}*{box-sizing:border-box}
+body{font:17px/1.5 system-ui,sans-serif;max-width:1160px;margin:0 auto;padding:32px 20px 64px}h1{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.12;margin:0 0 12px}h2{font-size:1.2rem;margin:32px 0 8px}p{max-width:68ch;margin:0 0 14px}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px}figure{margin:0}figure canvas{width:100%;display:block;border-radius:6px;background:#1a1a1f;aspect-ratio:16/9}figcaption{padding:6px 0;display:flex;justify-content:space-between;gap:12px}figcaption b{font-variant-numeric:tabular-nums}
+button{font:inherit;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:6px;background:none;color:inherit;cursor:pointer}#go{background:var(--a);color:light-dark(#fff,#1b0b1c);border-color:transparent;font-weight:600}button:disabled{opacity:.5}button[aria-pressed=true]{background:light-dark(#222,#eee);color:light-dark(#fff,#111)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}iframe{position:absolute;left:-2000px;width:960px;height:540px;border:0}ol{list-style:none;padding:0;margin:0;min-height:210px}li{padding:3px 0;opacity:.72}.kept{opacity:1}a{color:inherit}
+</style></head><body>
+<h1>An art director that gives directions</h1>
+<p>This loop learns a style, not realism: warm and cool light together, clear shapes and a shining floor. Its critic also says what to change. "Too hazy" becomes "lower the fog", so it needs fewer tries than blind search.</p>
+<div class="pics"><figure><canvas id="first" width="960" height="540"></canvas><figcaption>First draft <b id="s0"></b></figcaption></figure><figure><canvas id="now" width="960" height="540"></canvas><figcaption>Now <b id="s1"></b></figcaption></figure></div>
+<div class="row"><button id="go" disabled>Start directing</button><label><input type="checkbox" id="hints" checked> Use directions</label><span id="status" role="status">Loading the scene…</span></div>
+<div class="row" id="views"></div>
+<h2>Decisions</h2><ol id="log"></ol>
+<p>The score is one person's taste written as numbers. Change the targets in <a href="https://github.com/ThatAITechGuy/teleion-realism-loops/blob/main/art-director/critic.js">critic.js</a> to teach it yours. For realism, see the <a href="../">main demo</a>.</p>
+<iframe id="scene" src="scene.html?cinema=1" title="Scene being rendered" tabindex="-1" aria-hidden="true"></iframe>
+<script type="module">
+import { connect, hint, PARAMS, VIEWS } from './director.js';
+const $ = (id) => document.getElementById(id), frame = $('scene'), start = Object.fromEntries(Object.entries(PARAMS).map(([k, p]) => [k, p.start]));
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+let best = start, view = 0, busy = false, seed = 3;
+for (let i = 0; frame.contentDocument?.body?.dataset.ready !== 'yes'; i++) { await wait(200); if (i === 150) $('status').textContent = "The scene didn't load. It needs WebGL2 and a computer with a graphics chip."; }
+const d = connect(frame);
+const show = (id, values, label) => { $(id).getContext('2d').drawImage(d.shoot(values, VIEWS[view]), 0, 0); $(label).textContent = d.score(values, VIEWS[view]).score.toFixed(0); };
+const both = () => { show('first', start, 's0'); show('now', best, 's1'); };
+$('views').innerHTML = VIEWS.map((v, i) => `<button data-i="${i}" aria-pressed="${!i}">${v.held ? 'Held-out' : 'Training'} ${v.held ? i - 1 : i + 1}</button>`).join('');
+$('views').onclick = (e) => { if (!e.target.dataset.i) return; view = +e.target.dataset.i; for (const b of $('views').children) b.setAttribute('aria-pressed', b === e.target); both(); };
+both(); $('go').disabled = false; $('status').textContent = 'Ready.';
+$('go').onclick = async () => {
+  if (busy) return; busy = true; $('go').disabled = true; best = start; $('status').textContent = 'Directing… this can take one to two minutes.'; await wait(30);
+  const t = performance.now(), out = await d.learn({ seed: seed++, hint: $('hints').checked ? hint : null, onRound: async ({ values, ledger }) => {
+    best = values; show('now', best, 's1');
+    $('log').innerHTML = ledger.slice(-8).reverse().map((e) => `<li class="${e.decision}"><b>${e.round}. ${e.group}</b> ${e.decision}${e.reason ? `: ${e.reason}` : ''}. ${e.train.toFixed(0)} training, ${e.held.toFixed(0)} held-out</li>`).join(''); await wait(0);
+  } });
+  $('status').textContent = `Done in ${Math.round((performance.now() - t) / 1000)} seconds: ${out.first.held.score.toFixed(0)} to ${out.held.score.toFixed(0)} on views it never trained on.`; busy = false; $('go').disabled = false;
+};
+</script></body></html>
